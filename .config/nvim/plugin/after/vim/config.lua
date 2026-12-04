@@ -23,22 +23,25 @@ vim.keymap.set("x", "<C-Up>", ":move '<-2<CR>gv=gv", { desc = "Move selected blo
 
 -- Vim custom options
 local function set_clipboard()
-	local b = os.execute("cat /etc/os-release| grep -x 'ID=.*")
+	local b = os.execute("command -v ls /etc | grep wsl --count")
+    if b > 0 then
+        return {
+            name = 'WslClipboard',
+            copy = {
+                ['+'] = 'clip.exe',
+                ['*'] = 'clip.exe',
+            },
+            paste = {
+                ['+'] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
+                ['*'] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
+            },
+            cache_enabled = 0,
+        } else return "nonamedplus"
+    end
 	return b
 end
-
-vim.g.clipboard = {
-  name = 'WslClipboard',
-  copy = {
-    ['+'] = 'clip.exe',
-    ['*'] = 'clip.exe',
-  },
-  paste = {
-    ['+'] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-    ['*'] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-  },
-  cache_enabled = 0,
-}
+vim.opt.foldcolumn="auto:1"
+vim.g.clipboard = set_clipboard()
 vim.cmd("set listchars=eol:$,tab:>-,trail:~,extends:>,precedes:<")
 vim.wo.relativenumber = true -- Add relative line numbers and remove ugly vim fill chars.
 vim.opt.number = true
