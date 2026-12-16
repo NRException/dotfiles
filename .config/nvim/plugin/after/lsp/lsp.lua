@@ -15,79 +15,9 @@ vim.keymap.set('n', 'gK', function()
   vim.diagnostic.config({ virtual_lines = new_config })
 end, { desc = 'Toggle virtual_lines' })
 
--- Set up LSP.
--- Add cmp_nvim_lsp capabilities settings to lspconfig
--- This should be executed before you configure any language server
-local lspconfig_defaults = require('lspconfig').util.default_config
-lspconfig_defaults.capabilities = vim.tbl_deep_extend(
-    'force',
-    lspconfig_defaults.capabilities,
-    require('cmp_nvim_lsp').default_capabilities()
-)
-
--- Auto-completion setup using nvim-cmp
-local cmp = require('cmp')
-
-
-cmp.setup({
-    sources = {
-        { name = 'nvim_lsp' },
-        { name = 'buffer' },
-    },
-    window = {
-        completion = cmp.config.window.bordered(),
-        documentation = cmp.config.window.bordered(),
-    },
-    snippet = {
-        expand = function(args)
-            -- You need Neovim v0.10 to use vim.snippet
-            vim.snippet.expand(args.body)
-        end,
-    },
-    mapping = cmp.mapping.preset.insert({
-        ['<Down>'] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-                cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
-            else
-                fallback()
-            end
-        end),
-        ['<Up>'] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-                cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
-            else
-                fallback()
-            end
-        end),
-        ["<Tab>"] = cmp.mapping(function(fallback)
-            -- This little snippet will confirm with tab, and if no entry is selected, will confirm the first item
-            if cmp.visible() then
-                local entry = cmp.get_selected_entry()
-                if not entry then
-                    cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
-                end
-                cmp.confirm()
-            else
-                fallback()
-            end
-        end, { "i", "s", "c", }),
-    })
-})
-
-cmp.setup.cmdline(':', {
-    --mapping = cmp.mapping.preset,
-    mapping = cmp.mapping.preset.cmdline({
-        ['<Down>'] = { c = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Select }) },
-        ['<Up>'] = { c = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }) },
-        ['<Tab>'] = { c = cmp.mapping.confirm(); },
-    }),
-    sources = cmp.config.sources({
-        { name = 'cmdline' }
-    }, {
-        {name = 'path'}
-    })
-})
-
+-- Mason Config...
+require('mason').setup({})
+require('mason-lspconfig').setup({})
 
 -- Attach LSP if one is available.
 vim.api.nvim_create_autocmd('LspAttach', {
@@ -113,49 +43,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- LSP global overrides... For borders mostly...
 local border = "single"
-local handlers = {
-    ["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, { border = border }),
-    ["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, { border = border }),
-}
 local orig_util_open_floating_preview = vim.lsp.util.open_floating_preview
 function vim.lsp.util.open_floating_preview(contents, syntax, opts, ...)
     opts = opts or {}
     opts.border = opts.border or border
     return orig_util_open_floating_preview(contents, syntax, opts, ...)
 end
-
--- Mason Config...
-require('mason').setup({})
-require('mason-lspconfig').setup({
-    -- Replace the language servers listed here
-    -- with the ones you want to install
-    ensure_installed = { 'lua_ls', 'rust_analyzer' },
-    handlers = {
-        function(server_name)
-            require('lspconfig')[server_name].setup({})
-        end,
-    }
-})
-
--- Specific LSP configuration...
-require('lspconfig')['rust_analyzer'].setup {
-    assist = {
-        importGranularity = 'module',
-        importPrefix = 'self',
-    },
-    diagnostics = {
-        enable = true,
-        enableExperimental = true,
-    },
-    cargo = {
-        loadOutDirsFromCheck = true,
-    },
-    procMacro = {
-        enable = true,
-    },
-    inlayHints = {
-        chainingHints = true,
-        parameterHints = true,
-        typeHints = true,
-    }
-}
