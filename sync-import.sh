@@ -7,10 +7,10 @@ read -r -p "do you want to continue? [y/N]: " response
 
 if [[ "$response" =~ ^[Yy]$ ]]; then
     echo "synchronising neovim configuration..."
-    cp -rv ~/.config/nvim .config/nvim 
+    cp -rv ~/.config/nvim .config/
 
     echo "synchronising tmux configuration..."
-    cp -rv ~/.config/tmux .config/tmux
+    cp -rv ~/.config/tmux .config/
 else
     echo "Aborted."
     exit 0
