@@ -20,7 +20,7 @@ vim.opt.undolevels 		= 1000
 vim.opt.undodir         = os.getenv("HOME") .. "/.vim/undodir"
 vim.opt.swapfile        = false
 vim.opt.incsearch 		= true
---vim.opt.listchars       = { tab = "┊ ", leadmultispace = "┊   " }
+vim.opt.autoread        = true
 vim.opt.listchars       = { tab = "┊ ", leadmultispace = "┊   " }
 
 
