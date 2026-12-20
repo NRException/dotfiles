@@ -2,6 +2,7 @@
 vim.g.mapleader = " "
 vim.keymap.set("n", "<C-d>", "<C-d>zz")
 vim.keymap.set("n", "<C-u>", "<C-u>zz")
+vim.keymap.set('n', 'k', vim.diagnostic.open_float, { desc = 'Show line diagnostics' })
 
 -- Global options
 vim.opt.foldcolumn 		= "auto:1"
