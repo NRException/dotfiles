@@ -1,7 +1,7 @@
 -- Luna (theme) config (and hlgroup overrides)
 require "luna".setup({
     transparent = false,
-    accent = 2,
+    accent = 0.7,
     plugins = {
         all = true,
         auto = true,
