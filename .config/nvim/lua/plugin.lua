@@ -9,8 +9,8 @@ require "luna".setup({
 })
 vim.cmd.colorscheme("luna")
 vim.api.nvim_set_hl(0, "LineNr", { fg = "#E19067" })
-vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#FFFFFF" })
-vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#FFFFFF" })
+vim.api.nvim_set_hl(0, "LineNrAbove", { link = "comment" })
+vim.api.nvim_set_hl(0, "LineNrBelow", { link = "comment" })
 
 -- Treesitter config
 require "nvim-treesitter".setup({
