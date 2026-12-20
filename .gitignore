@@ -2,7 +2,8 @@
 .config/htop
 .config/go/env
 .config/NuGet
-.config/nvim/plugin/packer_compiled.lua
+config/nvim/plugin/packer_compiled.lua
+config/nvim/nvim-pack-lock.json
 .config/tmux/plugins
 .git
 lazy-lock.json
