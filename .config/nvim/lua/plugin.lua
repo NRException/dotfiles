@@ -30,19 +30,6 @@ require "mason-lspconfig".setup({
     automatic_install = true
 })
 
--- technically not part of mason, but this formats buffers when saving
-vim.api.nvim_create_autocmd("LspAttach", {
-    group = vim.api.nvim_create_augroup("lsp", { clear = true }),
-    callback = function(args)
-        vim.api.nvim_create_autocmd("BufWritePre", {
-            buffer = args.buf,
-            callback = function()
-                vim.lsp.buf.format { async = false, id = args.data.client_id }
-            end,
-        })
-    end
-})
-
 -- Blink cmp (autocomplete)
 local cmp = require('blink.cmp')
 cmp.build():pwait()
@@ -83,32 +70,15 @@ require "oil".setup({
 })
 vim.keymap.set("n", "<leader>b", ":Oil<CR>")
 
--- Television.nvim (Telescope alternative)
-local h = require('tv').handlers
-require "tv".setup({
-    channels = {
-        files = {
-            keybinding = '<leader>ff',
-            handlers = {
-                ['<CR>'] = h.open_as_files,      -- default: open selected files
-                ['<C-q>'] = h.send_to_quickfix,  -- send to quickfix list
-                ['<C-s>'] = h.open_in_split,     -- open in horizontal split
-                ['<C-v>'] = h.open_in_vsplit,    -- open in vertical split
-                ['<C-y>'] = h.copy_to_clipboard, -- copy paths to clipboard
-            },
-        },
-        text = {
-            keybinding = '<leader>fi',
-            handlers = {
-                ['<CR>'] = h.open_as_files,      -- default: open selected files
-                ['<C-q>'] = h.send_to_quickfix,  -- send to quickfix list
-                ['<C-s>'] = h.open_in_split,     -- open in horizontal split
-                ['<C-v>'] = h.open_in_vsplit,    -- open in vertical split
-                ['<C-y>'] = h.copy_to_clipboard, -- copy paths to clipboard
-            },
-        },
-    }
+-- Snacks (fzfinder)
+require 'snacks'.setup({
+
 })
+vim.keymap.set("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent" })
+vim.keymap.set("n", "<leader>fi", function() Snacks.picker.grep() end, { desc = "Inside (grep)" })
+vim.keymap.set("n", "<leader>fp", function() Snacks.picker.projects() end, { desc = "Projects" })
+vim.keymap.set("n", "<leader>fg", function() Snacks.picker.git_files() end, { desc = "Git Files" })
+vim.keymap.set("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Files" })
 
 -- Whichkey
 require "which-key".add({
@@ -224,5 +194,21 @@ require "org".setup({
     },
     agenda = {
         window = "float",
+    },
+    extensions = { lsp = {}, transclusion = {} },
+})
+
+-- Obsidian
+require "obsidian".setup({
+    legacy_commands = false, -- this will be removed in 4.0.0
+    workspaces = {
+        {
+            name = "Personal",
+            path = "~/vaults/personal"
+        },
+        {
+            name = "Work",
+            path = "~/vaults/work"
+        },
     },
 })
