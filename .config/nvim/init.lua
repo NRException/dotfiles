@@ -116,7 +116,7 @@ vim.pack.add({
         version = "master"
     },
     {
-        src     = "https://github.com/xheisenbugx/org.nvim",
+        src     = "https://github.com/meanderingprogrammer/render-markdown.nvim",
         version = "main"
     },
     {
