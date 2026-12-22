@@ -5,7 +5,7 @@ vim.keymap.set("n", "<C-u>", "<C-u>zz")
 vim.keymap.set('n', 'k', vim.diagnostic.open_float, { desc = 'Show line diagnostics' })
 vim.keymap.set("n", "<Tab>", "za", { desc = "Toggle fold" })
 vim.keymap.set("v", "<Tab>", "zf", { desc = "Create fold" })
-vim.keymap.set({ "i", "n" }, "<S-Tab>", "zd", { desc = "Delete fold" })
+vim.keymap.set("n", "<S-Tab>", "zd", { desc = "Delete fold" })
 
 -- Global options
 vim.opt.foldcolumn       = "auto:1"

@@ -232,6 +232,8 @@ vim.api.nvim_create_autocmd("FileType", {
     callback = function()
         vim.opt_local.conceallevel = 2
         vim.opt_local.concealcursor = ""
+        vim.opt.winborder = "rounded"
+        vim.opt.winhighlight = ""
     end,
 })
 
