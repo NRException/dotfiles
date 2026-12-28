@@ -1,4 +1,20 @@
--- Luna (theme) config (and hlgroup overrides)
+-- All theme configuraiton and overrides
+require "gruber-darker".setup({
+  bold = false,
+  invert = {
+    signs = false,
+    tabline = false,
+    visual = false,
+  },
+  italic = {
+    strings = true,
+    comments = true,
+    operators = false,
+    folds = true,
+  },
+  undercurl = true,
+  underline = true,
+})
 require "luna".setup({
     transparent = false,
     accent = 0.7,
@@ -7,10 +23,19 @@ require "luna".setup({
         auto = true,
     },
 })
+vim.api.nvim_create_autocmd('ColorScheme', {
+  callback = function()
+      -- Global colourscheme overrides (mapped on cs change)
+      vim.api.nvim_set_hl(0, "LineNr", { fg = "#E19067" })
+      vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#7F888E" })
+      vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#7F888E" })
+      vim.api.nvim_set_hl(0, "Normal", { bg = "#060606" })
+      vim.api.nvim_set_hl(0, "NormalFloat", { bg = "#060606" })
+      vim.api.nvim_set_hl(0, "FloatBorder", { bg = "#060606" })
+  end,
+})
+
 vim.cmd.colorscheme("luna")
-vim.api.nvim_set_hl(0, "LineNr", { fg = "#E19067" })
-vim.api.nvim_set_hl(0, "LineNrAbove", { link = "comment" })
-vim.api.nvim_set_hl(0, "LineNrBelow", { link = "comment" })
 
 -- Treesitter config
 require "nvim-treesitter".setup({
@@ -22,17 +47,6 @@ require "nvim-treesitter".setup({
 -- require "nvim-lspconfig".setup({}) this is deprecated for the below
 -- vim.lsp.enable()
 --vim.lsp.config = {}
-vim.diagnostic.config({
-    underline = true,
-    severity_sort = true,
-    update_in_insert = false,
-    virtual_text = false,
-    float = {
-        border = 'rounded', -- 'single', 'double', 'rounded', etc.
-        header = 'Diagnostics',
-        scope = 'cursor', -- 'cursor' or 'line'
-    },
-})
 
 -- Mason (LSP Plugin manager with lsp defaults)
 require "mason".setup({})
@@ -90,25 +104,15 @@ vim.keymap.set("n", "<leader>fi", function() Snacks.picker.grep() end, { desc = 
 vim.keymap.set("n", "<leader>fp", function() Snacks.picker.projects() end, { desc = "Projects" })
 vim.keymap.set("n", "<leader>fg", function() Snacks.picker.git_files() end, { desc = "Git Files" })
 vim.keymap.set("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Files" })
-vim.keymap.set("n", "gd", function() Snacks.picker.lsp_definitions() end, { desc = "Goto Definitions" })
-vim.keymap.set("n", "gD", function() Snacks.picker.lsp_declarations() end, { desc = "Goto Declarations" })
-vim.keymap.set("n", "gr", function() Snacks.picker.lsp_references() end, { desc = "Goto References" })
-vim.keymap.set("n", "gi", function() Snacks.picker.lsp_implementations() end, { desc = "Goto Implementation" })
+vim.keymap.set("n", "<leader>fc", function() Snacks.picker.colorschemes() end, { desc = "Color schemes" })
 
 -- Whichkey
-require "which-key".setup({
-    delay_ms = 200
-})
 require "which-key".add({
-    { "<leader>b", desc = "Oil", icon = '⛽' },
     { "<leader>g", group = "Grapple", icon = '🪝' },
-    { "<leader>o", group = "Obsidian", icon = '🔮' },
-    { "<leader>t", group = "Toggles", icon = '🎚️' },
-    { "<leader>f", group = "Snacks (Fuzzy)", icon = '🍿' },
-    { "<leader>u", desc = "Atone (Undo)", icon = '↩️' },
-    { "<leader>?", desc = "Buffer Local", icon = 'ℹ️' },
+    { "<leader>o", group = "Org", icon = '🗂️' },
+    { "<leader>t", group = "Toggles" },
+    { "<leader>f", group = "TV Fuzzy", icon = '📺' },
 })
-vim.keymap.set("n", "<leader>?", function() require("which-key").show({ global = false }) end, { desc = "Buffer Local" })
 
 -- Lualine
 require('lualine').setup {
@@ -197,55 +201,40 @@ vim.keymap.set("n", "<M-4>", ":Grapple select index=4<cr>", { desc = "Grapple 4"
 vim.keymap.set("n", "<M-5>", ":Grapple select index=5<cr>", { desc = "Grapple 5" })
 
 -- Atone undotree alternative
-require "atone".setup({})
+require("atone").setup({})
 vim.keymap.set('n', '<leader>u', ":Atone<CR>", { desc = "atone (undo)", silent = true })
 
--- Markdown renderer
-require('render-markdown').setup({
-    icons = "nvim-web-devicons",
+-- Orgmode
+require "org".setup({
+    org_directory = '~/org',
+    agenda_files = '~/org',
+    default_notes_file = '~/org/refile.org',
+    -- https://orgmode.org/manual/Template-expansion.html
+    capture = {
+        templates = {
+            t = { description = "Todo (General)", template = "* TODO %^{Title} :work:todo:\nDEADLINE:%^t\n:PROPERTIES:\n:FILE: %F\n:DATE: %U\n:END:\n\n%?\n\n", target = "~/org/notes.org", headline = "Captures:" },
+            d = { description = "Todo (Deadline)", template = "* TODO %^{Title} :work:todo:\n:PROPERTIES:\n:FILE: %F\n:DATE: %U\n:END:\n\n%?\n\n", target = "~/org/notes.org", headline = "Captures:" },
+            n = { description = "Note (General)", template = "* %^{Title} :work:todo:\n:PROPERTIES:\n:FILE: %F\n:DATE: %U\n:END:\n\n%?\n\n", target = "~/org/notes.org", headline = "Captures:" },
+        },
+        window = "float",
+    },
+    agenda = {
+        window = "float",
+    },
+    extensions = { lsp = {}, transclusion = {} },
 })
 
 -- Obsidian
 require "obsidian".setup({
-    anti_conceal = {
-        enabled = true,
-    },
-    ui = {
-        enable = false, --render-markdown supersedes
-    },
     legacy_commands = false, -- this will be removed in 4.0.0
-    open_notes_in = "hsplit",
     workspaces = {
-        {
-            name = "Work",
-            path = "~/vaults/work"
-        },
         {
             name = "Personal",
             path = "~/vaults/personal"
         },
+        {
+            name = "Work",
+            path = "~/vaults/work"
+        },
     },
 })
-
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "markdown",
-    callback = function()
-        vim.opt_local.conceallevel = 2
-        vim.opt_local.concealcursor = ""
-        vim.opt.winborder = "rounded"
-        vim.opt.winhighlight = ""
-    end,
-})
-
-vim.keymap.set('n', '<leader>on', function()
-    vim.ui.input({ prompt = "Enter note name: " }, function(input)
-        if input then
-            vim.cmd(":Obsidian new " .. input)
-        end
-    end)
-end,  {desc = "New note"})
-vim.keymap.set('n', '<leader>od', ":Obsidian dailies<CR>", {desc = "Dailies"})
-vim.keymap.set('n', '<leader>ofi', ":Obsidian search<CR>", {desc = "Find Inside"})
-vim.keymap.set('n', '<leader>oft', ":Obsidian tags<CR>", {desc = "Find Tags"})
-vim.keymap.set('n', '<leader>ow', ":Obsidian workspace<CR>", {desc = "Workspace"})
-vim.keymap.set('n', '<leader>ot', ":Obsidian today<CR>", {desc = "Today"})
