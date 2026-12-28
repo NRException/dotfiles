@@ -7,12 +7,11 @@ This currently holds all of my configuration for Neovim and ZSH.
 
 For NeoVim:
 - NeoVim
+    - Version 12.0+ now a minimum standard
     - RipGrep for live grep extensions...
-- Lazy.nvim will now do all of the plugin management, packer was used previously...
 - TMux plugin manager: https://github.com/tmux-plugins/tpm
 - A patched font from https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts
 
 For ZSH:
 - ZSH...
-- Starship: https://starship.rs/
 - util-linux-user on centos/rh for chsh.
