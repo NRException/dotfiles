@@ -105,13 +105,16 @@ vim.keymap.set("n", "<leader>fp", function() Snacks.picker.projects() end, { des
 vim.keymap.set("n", "<leader>fg", function() Snacks.picker.git_files() end, { desc = "Git Files" })
 vim.keymap.set("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Files" })
 vim.keymap.set("n", "<leader>fc", function() Snacks.picker.colorschemes() end, { desc = "Color schemes" })
+vim.keymap.set("n", "<leader>fm", function() Snacks.picker.marks() end, { desc = "Marks" })
+vim.keymap.set("n", "<leader>fd", function() Snacks.picker.marks() end, { desc = "Diagnostics" })
 
 -- Whichkey
 require "which-key".add({
     { "<leader>g", group = "Grapple", icon = '🪝' },
-    { "<leader>o", group = "Org", icon = '🗂️' },
+    { "<leader>o", group = "Obsidian", icon = '🔮' },
     { "<leader>t", group = "Toggles" },
-    { "<leader>f", group = "TV Fuzzy", icon = '📺' },
+    { "<leader>f", group = "Fuzzy Find" },
+    { "<leader>h", group = "Git Utils" },
 })
 
 -- Lualine
@@ -159,7 +162,7 @@ require('lualine').setup {
             symbols = {
                 modified = '[+]',      -- Text to show when the file is modified.
                 readonly = '[-]',      -- Text to show when the file is non-modifiable or readonly.
-                unnamed = '[No Name]', -- Text to show for unnamed buffers.
+                UNNAMED = '[No Name]', -- Text to show for unnamed buffers.
                 newfile = '[New]',     -- Text to show for newly created file before first write
             },
         },
@@ -204,25 +207,64 @@ vim.keymap.set("n", "<M-5>", ":Grapple select index=5<cr>", { desc = "Grapple 5"
 require("atone").setup({})
 vim.keymap.set('n', '<leader>u', ":Atone<CR>", { desc = "atone (undo)", silent = true })
 
--- Orgmode
-require "org".setup({
-    org_directory = '~/org',
-    agenda_files = '~/org',
-    default_notes_file = '~/org/refile.org',
-    -- https://orgmode.org/manual/Template-expansion.html
-    capture = {
-        templates = {
-            t = { description = "Todo (General)", template = "* TODO %^{Title} :work:todo:\nDEADLINE:%^t\n:PROPERTIES:\n:FILE: %F\n:DATE: %U\n:END:\n\n%?\n\n", target = "~/org/notes.org", headline = "Captures:" },
-            d = { description = "Todo (Deadline)", template = "* TODO %^{Title} :work:todo:\n:PROPERTIES:\n:FILE: %F\n:DATE: %U\n:END:\n\n%?\n\n", target = "~/org/notes.org", headline = "Captures:" },
-            n = { description = "Note (General)", template = "* %^{Title} :work:todo:\n:PROPERTIES:\n:FILE: %F\n:DATE: %U\n:END:\n\n%?\n\n", target = "~/org/notes.org", headline = "Captures:" },
-        },
-        window = "float",
-    },
-    agenda = {
-        window = "float",
-    },
-    extensions = { lsp = {}, transclusion = {} },
-})
+-- Gitsigns
+require('gitsigns').setup{
+  on_attach = function(bufnr)
+    local gitsigns = require('gitsigns')
+
+    local function map(mode, l, r, opts)
+      opts = opts or {}
+      opts.buffer = bufnr
+      vim.keymap.set(mode, l, r, opts)
+    end
+
+    -- Navigation
+    map('n', ']c', function()
+      if vim.wo.diff then
+        vim.cmd.normal({ vim.v.count1 .. ']c', bang = true })
+      else
+        gitsigns.nav_hunk('next')
+      end
+    end)
+
+    map('n', '[c', function()
+      if vim.wo.diff then
+        vim.cmd.normal({ vim.v.count1 .. '[c', bang = true })
+      else
+        gitsigns.nav_hunk('prev')
+      end
+    end)
+
+    -- Actions
+    map('n', '<leader>hs', gitsigns.stage_hunk, {desc = "Stage hunk"})
+    map('n', '<leader>hr', gitsigns.reset_hunk, {desc = "Reset hunk"})
+
+    map('v', '<leader>hs', function()
+      gitsigns.stage_hunk({ vim.fn.line('.'), vim.fn.line('v') })
+    end)
+
+    map('v', '<leader>hr', function()
+      gitsigns.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') })
+    end)
+
+    map('n', '<leader>hS', gitsigns.stage_buffer, {desc = "Stage buffer"})
+    map('n', '<leader>hR', gitsigns.reset_buffer, {desc = "Reset buffer"})
+    map('n', '<leader>hp', gitsigns.preview_hunk, {desc = "Preview hunk"})
+    map('n', '<leader>hi', gitsigns.preview_hunk_inline, {desc = "Preview hunk inline"})
+
+    map('n', '<leader>hb', function()
+      gitsigns.blame_line({ full = true })
+    end, {desc = "Blame line"})
+
+    map('n', '<leader>hd', gitsigns.diffthis, {desc = "Diff this"})
+    map('n', '<leader>hD', gitsigns.diff, {desc = "Diff all"})
+
+    -- Toggles
+    map('n', '<leader>tb', gitsigns.toggle_current_line_blame, {desc = "Toggle blame line"})
+    map('n', '<leader>tw', gitsigns.toggle_word_diff, {desc = "Toggle word diff"})
+    map('n', '<leader>th', gitsigns.toggle_linehl, {desc = "Toggle line highlight"})
+  end
+}
 
 -- Obsidian
 require "obsidian".setup({

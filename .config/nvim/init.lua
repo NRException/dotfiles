@@ -7,6 +7,14 @@ vim.keymap.set("n", "<Tab>", "za", { desc = "Toggle fold" })
 vim.keymap.set("v", "<Tab>", "zf", { desc = "Create fold" })
 vim.keymap.set({ "i", "n" }, "<S-Tab>", "zd", { desc = "Delete fold" })
 
+-- Buffer local overrides
+vim.api.nvim_create_autocmd('TermOpen', {
+  callback = function()
+      -- Terminal keybind overrides
+      vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { desc = "Exit Insert" })
+  end,
+})
+
 -- Global options
 vim.opt.foldcolumn       = "auto:1"
 vim.wo.relativenumber    = true
@@ -118,10 +126,6 @@ vim.pack.add({
     {
         src     = "https://github.com/nvim-tree/nvim-web-devicons",
         version = "master"
-    },
-    {
-        src     = "https://github.com/xheisenbugx/org.nvim",
-        version = "main"
     },
     {
         src     = "https://github.com/obsidian-nvim/obsidian.nvim",
