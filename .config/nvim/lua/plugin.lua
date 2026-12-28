@@ -35,7 +35,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   end,
 })
 
-vim.cmd.colorscheme("luna")
+vim.cmd.colorscheme("gruber-darker")
 
 -- Treesitter config
 require "nvim-treesitter".setup({
